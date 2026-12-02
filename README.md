@@ -2,14 +2,30 @@
 
 An InvoiceShelf 3 module for testing invoice payments in PEN with Culqi Checkout. The test checkout enables the mobile-wallet QR option for Yape and Plin.
 
-## Install locally
+## Install the release
+
+Download `PaymentGatewayManager-v1.0.0.zip` from [GitHub Releases](https://github.com/AnonymousWebHacker/Payment-Gateway-Manager/releases/tag/v1.0.0). Extract it into the InvoiceShelf `Modules/` directory. The archive already contains the `PaymentGatewayManager/` folder and compiled assets. Node.js, pnpm, and Composer are only needed for development.
+
+For a fresh install on an Nginx host, run the following from the InvoiceShelf root. The example assumes the application runs as `www-data` and the ZIP has already been downloaded to `/tmp`.
+
+```bash
+sudo -u www-data -- mkdir -p Modules
+sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager-v1.0.0.zip -d Modules
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.0
+```
+
+For an existing module installation, back up the current module directory and database before replacing the files. Keep the backup outside `Modules/` so InvoiceShelf discovers only one copy. Run the install command again with `1.0.0` to apply any pending migrations and update the displayed version.
+
+Find **Payment Gateway Manager** under **Administration → Modules**. The manual installation runs one Artisan command to register the module, activate it, and apply its database migration.
+
+## Install from source
 
 Place the module at `Modules/PaymentGatewayManager` in a compatible InvoiceShelf checkout. The bundled admin frontend is in `dist/`.
 
 From the InvoiceShelf root, register and enable the module:
 
 ```bash
-php artisan install:module PaymentGatewayManager 0.1.0
+php artisan install:module PaymentGatewayManager 1.0.0
 ```
 
 The module requires InvoiceShelf 3.x with the Sales invoice model and Receivables payment service used by this pilot, Module API 1.4+, and PHP 8.4+. Use an isolated InvoiceShelf database for testing because a verified test order creates a payment and updates the invoice balance.
