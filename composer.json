@@ -1,5 +1,5 @@
 {
-    "name": "anonymouswebhacker/payment-gateway-manager",
+    "name": "invoiceshelf/module-payment-gateway-manager",
     "description": "Payment Gateway Manager module for InvoiceShelf",
     "license": "AGPL-3.0-only",
     "authors": [

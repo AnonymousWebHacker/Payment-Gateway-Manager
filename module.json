@@ -18,7 +18,7 @@
     "version": "1.0.0",
     "license": "AGPL-3.0-only",
     "compatibility": {
-        "invoiceshelf": ">=3.0.0-alpha.12 <4.0.0",
+        "invoiceshelf": ">=3.0.0-alpha.17 <4.0.0",
         "module_api": "^1.4.0",
         "php": "^8.4.0",
         "extensions": [
@@ -27,6 +27,9 @@
     },
     "module_dependencies": {},
     "migration_policy": "reversible",
+    "uninstall": {
+        "data_cleanup": "Modules\\PaymentGatewayManager\\Lifecycle\\DataCleanup"
+    },
     "dependency_policy": "host-provided-only",
     "assets": [
         "dist/init.js"

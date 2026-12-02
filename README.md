@@ -28,7 +28,7 @@ From the InvoiceShelf root, register and enable the module:
 php artisan install:module PaymentGatewayManager 1.0.0
 ```
 
-The module requires InvoiceShelf 3.x with the Sales invoice model and Receivables payment service used by this pilot, Module API 1.4+, and PHP 8.4+. Use an isolated InvoiceShelf database for testing because a verified test order creates a payment and updates the invoice balance.
+The module requires InvoiceShelf 3.0.0-alpha.17 or a compatible later 3.x release, Module API 1.4+, and PHP 8.4+. Use an isolated InvoiceShelf database for testing because a verified test order creates a payment and updates the invoice balance.
 
 ## Try the Culqi sandbox
 
