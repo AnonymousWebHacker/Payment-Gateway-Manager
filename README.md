@@ -6,7 +6,7 @@ by n8n. Requires PHP 8.4+ and InvoiceShelf 3.0.0-alpha.17 or a compatible later
 
 ## Install on an Nginx host
 
-Download the module package `PaymentGatewayManager-v1.0.3.zip` from
+Download the module package `PaymentGatewayManager-v1.0.4.zip` from
 [GitHub Releases](https://github.com/AnonymousWebHacker/module-n8n-yape/releases).
 The package contains the `PaymentGatewayManager/` directory and requires no
 frontend build or dependency installation on the server.
@@ -16,8 +16,8 @@ application runs as `www-data`:
 
 ```bash
 sudo -u www-data -- mkdir -p Modules
-sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager-v1.0.3.zip -d Modules
-sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.3
+sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager-v1.0.4.zip -d Modules
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.4
 ```
 
 To replace an earlier installation, back up the database and move the old
