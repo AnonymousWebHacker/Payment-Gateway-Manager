@@ -1,10 +1,10 @@
 # Payment Gateway Manager
 
-An InvoiceShelf 3 module for managing payment gateway integrations. The initial scaffold registers the module and its dashboard. Provider connections, credential settings, and payment processing are outside this initial scaffold.
+An InvoiceShelf 3 module for testing invoice payments in PEN with Culqi Checkout. The test checkout enables the mobile-wallet QR option for Yape and Plin.
 
-## Local installation
+## Install locally
 
-Place the module folder at `Modules/PaymentGatewayManager` in a compatible InvoiceShelf installation. The compiled frontend is included in `dist/`.
+Place the module at `Modules/PaymentGatewayManager` in a compatible InvoiceShelf checkout. The bundled admin frontend is in `dist/`.
 
 From the InvoiceShelf root, register and enable the module:
 
@@ -12,28 +12,42 @@ From the InvoiceShelf root, register and enable the module:
 php artisan install:module PaymentGatewayManager 0.1.0
 ```
 
-Open **Payment Gateway Manager** from the app menu or visit `/admin/modules/payment-gateway-manager/dashboard`.
+The module requires InvoiceShelf 3.x with the Sales invoice model and Receivables payment service used by this pilot, Module API 1.4+, and PHP 8.4+. Use an isolated InvoiceShelf database for testing because a verified test order creates a payment and updates the invoice balance.
 
-The module targets InvoiceShelf 3.0.0-alpha.12 or later in the 3.x series, Module API 1.4 or later in the 1.x series, and PHP 8.4 or later in the 8.x series.
+## Try the Culqi sandbox
 
-## Development
+1. Add these settings to the **test instance's** InvoiceShelf `.env`. Use a company ID from that installation and a test key pair from the same Culqi merchant. The private key stays on the server. Keep the environment file and any generated configuration cache private.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). This module was adapted from the [InvoiceShelf Hello World reference module](https://github.com/InvoiceShelf/module-helloworld) and retains its AGPL-3.0 license.
+   ```dotenv
+   APP_ENV=local
+   APP_URL=http://127.0.0.1:8765
+   CULQI_TEST_COMPANY_ID=1
+   CULQI_TEST_PUBLIC_KEY=pk_test_...
+   CULQI_TEST_SECRET_KEY=sk_test_...
+   ```
 
-## Culqi pilot scope
+   The module accepts `local`, `testing`, and `staging` environments and test keys. If InvoiceShelf cached its configuration, run `php artisan config:clear` after editing the file.
+2. Use a sent or viewed invoice from the configured company. The company, invoice, and customer must use PEN. The outstanding balance must be between S/6 and S/500. Generate a signed checkout link for the invoice:
 
-The first functional release targets recurring invoices paid in PEN through Culqi's mobile-wallet checkout. The customer opens the invoice from the usual InvoiceShelf email, launches the checkout and scans the order-specific QR with Yape or Plin. Each company supplies its own Culqi credentials. The pilot uses Culqi test mode and retains InvoiceShelf's cash and bank transfer workflows.
+   ```bash
+   php artisan culqi:test-link 123
+   ```
 
-Culqi documents a S/6–S/500 range for mobile-wallet orders. The full outstanding balance must be in that range. The amount comes from the current invoice balance in minor units. Each invoice is billed by InvoiceShelf as usual, and each QR payment requires customer approval. See [Culqi mobile wallets](https://docs.culqi.com/es/documentacion/pagos-online/ordenes-de-pago/billetera-moviles/).
+   Open the URL on the host specified by `APP_URL`. It grants access to that invoice's checkout for 24 hours. Enter test customer details and choose **Billeteras móviles** in Culqi Checkout. The module requests a 30-minute order.
+3. On a publicly reachable HTTPS **test** instance, configure Culqi's `order.status.changed` webhook with the app host and path `/api/v1/payment-gateway-manager/culqi/webhook`. For a local instance without an incoming webhook, verify a test order manually using its ID from CulqiPanel:
 
-### Integration design
+   ```bash
+   php artisan culqi:test-reconcile ord_test_...
+   ```
 
-1. A company owner configures the provider in InvoiceShelf. Store the private key encrypted, scope it to the company and environment, and expose only whether it is configured. Pass only the public key and order identifier to Culqi Checkout.
-2. Use the host's payment-link integration point to direct eligible invoices to a module checkout route. Authorize access with the host's customer session or invoice public token. Preserve explicit invoice links and manual payment methods. The current host resolves payment links through `InvoicePaymentLinks` and has no payment-gateway driver entry, so the module needs an explicit host extension point for this step.
-3. Create or reuse an unexpired Culqi order for the invoice's current balance, with a local order record binding the provider order ID to the company, invoice and expected amount. Keep the company's payment configuration and order history isolated. Use Culqi Checkout for QR display.
-4. Treat `order.status.changed` as a notification. Look up the order by its locally stored provider ID and retrieve it from Culqi using that company's credentials before trusting its state, amount or currency. Ignore unrecognized orders. Keep confirmed payments with changed invoice balances available for manual reconciliation.
-5. Record the payment and its allocation via InvoiceShelf's `PaymentService`. Recheck the balance under an invoice lock and commit the allocation and provider-order reconciliation together. A unique provider-order key prevents duplicate recording if notifications are retried or arrive concurrently.
+4. Check the invoice balance and its linked payment in InvoiceShelf. Re-running reconciliation should leave one payment for the verified order.
 
-### Pilot acceptance
+The webhook triggers a server-side request to Culqi under the configured merchant's test credentials. The module verifies the order ID, paid state, currency and amount, then checks the current invoice and records the payment and allocation in a single transaction. An invoice whose balance or ownership has changed falls into `review` in `pgm_culqi_orders`. If order creation failed before the provider ID was stored, the order remains in `creating`. Look up its `PGM-` reference (the local UUID without hyphens, prefixed by `PGM-`) in CulqiPanel before investigating a replacement.
 
-Verify one test-mode invoice end to end, including repeated notifications without duplicate payments. Also cover an unpaid or expired order, a wrong amount or currency, a changed balance, a paid invoice, and attempted access across companies. Activation for live payments requires a merchant account with Culqi and separate live credentials.
+See [Culqi mobile wallets](https://docs.culqi.com/es/documentacion/pagos-online/ordenes-de-pago/billetera-moviles/) and [Culqi webhooks](https://docs.culqi.com/es/documentacion/pagos-online/webhooks).
+
+## Pilot scope
+
+This first implementation configures one test merchant from the server environment. Checkout links are generated per invoice. Company settings, automatic links in recurring-invoice emails, and live payments require further work.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). The module was adapted from the [InvoiceShelf Hello World reference module](https://github.com/InvoiceShelf/module-helloworld) and retains its AGPL-3.0 license.
