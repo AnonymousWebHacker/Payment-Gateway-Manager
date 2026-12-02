@@ -2,6 +2,7 @@
 
 namespace Modules\PaymentGatewayManager\Providers;
 
+use InvoiceShelf\Modules\Registry;
 use InvoiceShelf\Modules\Support\ModuleServiceProvider;
 
 final class PaymentGatewayManagerServiceProvider extends ModuleServiceProvider
@@ -10,17 +11,11 @@ final class PaymentGatewayManagerServiceProvider extends ModuleServiceProvider
 
     protected string $nameLower = 'paymentgatewaymanager';
 
-    public function register(): void
-    {
-        parent::register();
-
-        $this->mergeConfigFrom(module_path($this->name, 'config/yape.php'), 'pgm-yape');
-    }
-
     public function boot(): void
     {
         parent::boot();
 
         $this->loadRoutesFrom(module_path($this->name, 'routes/yape.php'));
+        Registry::registerScript('payment-gateway-manager', module_path($this->name, 'dist/init.js'));
     }
 }

@@ -3,15 +3,16 @@
 namespace Modules\PaymentGatewayManager\Http;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\PaymentGatewayManager\YapePilotSettings;
 
 final class YapeTestNoticeRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        $token = config('pgm-yape.pilot_token');
+        $settings = YapePilotSettings::query()->find(YapePilotSettings::ID);
 
-        abort_unless(is_string($token) && strlen($token) >= 32, 404);
-        abort_unless(hash_equals($token, $this->bearerToken() ?? ''), 401);
+        abort_unless($settings?->enabled, 404);
+        abort_unless(hash_equals($settings->token_hash, hash('sha256', $this->bearerToken() ?? '')), 401);
 
         return true;
     }

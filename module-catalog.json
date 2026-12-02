@@ -1,0 +1,6 @@
+{
+    "title": "Payment Gateway Manager",
+    "page": "settings",
+    "page_label": "Configure n8n",
+    "long_description": "Configure the authenticated receiver for simulated Yape notifications sent by n8n."
+}

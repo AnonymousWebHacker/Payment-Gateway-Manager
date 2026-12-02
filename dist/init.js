@@ -1,0 +1,98 @@
+const { h, onMounted, ref } = window.__invoiceshelf_vue
+
+window.InvoiceShelf.booting((_app, _router, extensions) => {
+  const endpoint = '/api/v1/super-admin/payment-gateway-manager/settings'
+  const component = {
+    setup() {
+      const settings = ref(null)
+      const enabled = ref(false)
+      const token = ref('')
+      const busy = ref(false)
+      const error = ref('')
+      const status = ref('')
+
+      function applySettings(data) {
+        settings.value = data
+        enabled.value = data.enabled
+      }
+
+      async function load() {
+        error.value = ''
+        try {
+          const { data } = await extensions.client.get(endpoint)
+          applySettings(data)
+        } catch {
+          error.value = 'Could not load the n8n settings.'
+        }
+      }
+
+      function generateToken() {
+        const bytes = crypto.getRandomValues(new Uint8Array(32))
+        token.value = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
+        status.value = ''
+      }
+
+      async function save(event) {
+        event.preventDefault()
+        busy.value = true
+        error.value = ''
+        status.value = ''
+        try {
+          const { data } = await extensions.client.put(endpoint, {
+            enabled: enabled.value,
+            token: token.value || null,
+          })
+          applySettings(data)
+          token.value = ''
+          status.value = 'Settings saved.'
+        } catch (requestError) {
+          error.value = requestError.response?.data?.errors?.token?.[0] || 'Could not save the n8n settings.'
+        } finally {
+          busy.value = false
+        }
+      }
+
+      onMounted(load)
+
+      const buttonClass = 'rounded-md border border-line-default px-3 py-2 text-sm font-medium text-heading'
+      return () => h('section', { class: 'max-w-2xl space-y-4' }, [
+        h('h1', { class: 'text-2xl font-semibold text-heading' }, 'Configure n8n'),
+        h('p', { class: 'text-sm text-muted' }, 'Receive simulated Yape notifications.'),
+        error.value && h('p', { role: 'alert', class: 'text-sm text-status-red' }, error.value),
+        status.value && h('p', { role: 'status', class: 'text-sm text-body' }, status.value),
+        !settings.value && error.value && h('button', { class: buttonClass, type: 'button', onClick: load }, 'Retry'),
+        settings.value && h('form', { class: 'space-y-4 rounded-xl border border-line-default bg-surface p-5', onSubmit: save }, [
+          h('label', { class: 'block space-y-1 text-sm text-heading' }, [
+            h('span', 'Webhook URL'),
+            h('input', { class: 'block w-full rounded-md', readonly: true, value: settings.value.webhook_url }),
+          ]),
+          h('label', { class: 'flex items-center gap-2 text-sm text-heading' }, [
+            h('input', { type: 'checkbox', checked: enabled.value, disabled: busy.value, onChange: (event) => { enabled.value = event.target.checked } }),
+            'Enable receiver',
+          ]),
+          h('label', { class: 'block space-y-1 text-sm text-heading' }, [
+            h('span', settings.value.has_token ? 'Replace Bearer token' : 'Bearer token'),
+            h('input', {
+              class: 'block w-full rounded-md', type: token.value ? 'text' : 'password',
+              autocomplete: 'new-password', spellcheck: false, maxlength: 128, value: token.value,
+              disabled: busy.value, onInput: (event) => { token.value = event.target.value },
+            }),
+          ]),
+          h('p', { class: 'text-sm text-muted' }, 'Copy the new token into n8n before saving. Saved tokens are hidden.'),
+          h('div', { class: 'flex flex-wrap gap-2' }, [
+            h('button', { class: buttonClass, type: 'button', disabled: busy.value, onClick: generateToken }, 'Generate token'),
+            h('button', { class: 'rounded-md bg-btn-primary px-3 py-2 text-sm font-semibold text-white', type: 'submit', disabled: busy.value }, busy.value ? 'Saving…' : 'Save settings'),
+          ]),
+        ]),
+      ])
+    },
+  }
+
+  extensions.registerPage({
+    id: 'settings',
+    module: 'payment-gateway-manager',
+    path: 'settings',
+    component,
+    meta: { title: 'Configure n8n', isSuperAdmin: true, usesAdminBootstrap: true },
+  })
+})
