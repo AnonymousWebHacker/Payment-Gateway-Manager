@@ -1,12 +1,12 @@
 # Contributing
 
-Use PHP 8.4+, Composer, Node.js 24, and pnpm 11. Rebuild the frontend and commit the updated `dist/` when changing the dashboard.
+Use PHP 8.4+ and Composer in the development checkout.
 
 ```bash
 composer install
-pnpm install --frozen-lockfile
-pnpm run lint
-pnpm exec tsc --noEmit
-pnpm run build
 vendor/bin/invoiceshelf-module validate-package .
 ```
+
+Test the receiver on a compatible InvoiceShelf installation with simulated
+notifications. Verify that identical retries acknowledge the original event
+and that conflicting retries return HTTP 409.

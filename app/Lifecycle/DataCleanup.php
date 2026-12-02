@@ -8,6 +8,6 @@ final class DataCleanup implements DataCleanupContract
 {
     public function cleanup(): void
     {
-        // The migration removes the order table. Recorded payments belong to InvoiceShelf.
+        // The migration rollback removes the simulated notices.
     }
 }

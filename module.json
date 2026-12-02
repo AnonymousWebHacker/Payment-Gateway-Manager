@@ -1,10 +1,11 @@
 {
     "name": "PaymentGatewayManager",
     "alias": "paymentgatewaymanager",
-    "description": "A workspace for managing payment gateway integrations in InvoiceShelf.",
+    "description": "Accepts simulated Yape notifications from an authenticated n8n workflow for InvoiceShelf testing.",
     "keywords": [
         "payments",
-        "gateways"
+        "n8n",
+        "yape"
     ],
     "priority": 0,
     "providers": [
@@ -31,7 +32,5 @@
         "data_cleanup": "Modules\\PaymentGatewayManager\\Lifecycle\\DataCleanup"
     },
     "dependency_policy": "host-provided-only",
-    "assets": [
-        "dist/init.js"
-    ]
+    "assets": []
 }
