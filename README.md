@@ -6,7 +6,7 @@ by n8n. Requires PHP 8.4+ and InvoiceShelf 3.0.0-alpha.17 or a compatible later
 
 ## Install on an Nginx host
 
-Download the module package `PaymentGatewayManager-v1.0.2.zip` from
+Download the module package `PaymentGatewayManager-v1.0.3.zip` from
 [GitHub Releases](https://github.com/AnonymousWebHacker/Payment-Gateway-Manager/releases).
 The package contains the `PaymentGatewayManager/` directory and requires no
 frontend build or dependency installation on the server.
@@ -16,8 +16,8 @@ application runs as `www-data`:
 
 ```bash
 sudo -u www-data -- mkdir -p Modules
-sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager-v1.0.2.zip -d Modules
-sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.2
+sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager-v1.0.3.zip -d Modules
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.3
 ```
 
 To replace an earlier installation, back up the database and move the old
@@ -38,6 +38,11 @@ notices for testing and does not record payments or update invoices.
    back. Generate and save a replacement to rotate it.
 3. Copy the webhook URL from the module and use it as the destination of the
    HTTP Request node in n8n.
+
+The editable **n8n webhook URL** stores the HTTPS address of your n8n
+workflow. Change or clear it and save without rotating the receiver token.
+The current pilot only receives notifications. It saves the n8n URL for a
+future outbound integration.
 
 Send a JSON POST to `/api/v1/payment-gateway-manager/yape/test-notices`:
 

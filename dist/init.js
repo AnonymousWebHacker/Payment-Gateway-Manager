@@ -6,6 +6,7 @@ window.InvoiceShelf.booting((_app, router, extensions) => {
     setup() {
       const settings = ref(null)
       const enabled = ref(false)
+      const n8nWebhookUrl = ref('')
       const token = ref('')
       const busy = ref(false)
       const error = ref('')
@@ -14,6 +15,7 @@ window.InvoiceShelf.booting((_app, router, extensions) => {
       function applySettings(data) {
         settings.value = data
         enabled.value = data.enabled
+        n8nWebhookUrl.value = data.n8n_webhook_url ?? ''
       }
 
       async function load() {
@@ -40,13 +42,15 @@ window.InvoiceShelf.booting((_app, router, extensions) => {
         try {
           const { data } = await extensions.client.put(endpoint, {
             enabled: enabled.value,
+            n8n_webhook_url: n8nWebhookUrl.value.trim() || null,
             token: token.value || null,
           })
           applySettings(data)
           token.value = ''
           status.value = 'Settings saved.'
         } catch (requestError) {
-          error.value = requestError.response?.data?.errors?.token?.[0] || 'Could not save the n8n settings.'
+          const errors = requestError.response?.data?.errors
+          error.value = errors?.n8n_webhook_url?.[0] || errors?.token?.[0] || 'Could not save the n8n settings.'
         } finally {
           busy.value = false
         }
@@ -63,7 +67,16 @@ window.InvoiceShelf.booting((_app, router, extensions) => {
         !settings.value && error.value && h('button', { class: buttonClass, type: 'button', onClick: load }, 'Retry'),
         settings.value && h('form', { class: 'space-y-4 rounded-xl border border-line-default bg-surface p-5', onSubmit: save }, [
           h('label', { class: 'block space-y-1 text-sm text-heading' }, [
-            h('span', 'Webhook URL'),
+            h('span', 'n8n webhook URL'),
+            h('input', {
+              class: 'block w-full rounded-md', type: 'url', maxlength: 2048,
+              placeholder: 'https://n8n.example.com/webhook/…', value: n8nWebhookUrl.value,
+              disabled: busy.value, onInput: (event) => { n8nWebhookUrl.value = event.target.value },
+            }),
+            h('span', { class: 'block text-sm text-muted' }, 'Saved destination for outbound requests. This pilot only receives notifications.'),
+          ]),
+          h('label', { class: 'block space-y-1 text-sm text-heading' }, [
+            h('span', 'InvoiceShelf receiver URL'),
             h('input', { class: 'block w-full rounded-md', readonly: true, value: settings.value.webhook_url }),
           ]),
           h('label', { class: 'flex items-center gap-2 text-sm text-heading' }, [
