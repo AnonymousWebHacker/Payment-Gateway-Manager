@@ -20,6 +20,7 @@ final class PaymentGatewayManagerServiceProvider extends ModuleServiceProvider
         parent::register();
 
         $this->mergeConfigFrom(module_path($this->name, 'config/culqi.php'), 'pgm-culqi');
+        $this->mergeConfigFrom(module_path($this->name, 'config/yape.php'), 'pgm-yape');
     }
 
     public function boot(): void
@@ -28,6 +29,7 @@ final class PaymentGatewayManagerServiceProvider extends ModuleServiceProvider
 
         $this->loadViewsFrom(module_path($this->name, 'resources/views'), 'paymentgatewaymanager');
         $this->loadRoutesFrom(module_path($this->name, 'routes/culqi.php'));
+        $this->loadRoutesFrom(module_path($this->name, 'routes/yape.php'));
 
         Registry::registerScript('payment-gateway-manager', module_path($this->name, 'dist/init.js'));
         Registry::registerMenu('payment-gateway-manager', [

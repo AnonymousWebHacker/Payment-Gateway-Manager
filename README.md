@@ -67,3 +67,32 @@ See [Culqi mobile wallets](https://docs.culqi.com/es/documentacion/pagos-online/
 This first implementation configures one test merchant from the server environment. Checkout links are generated per invoice. Company settings, automatic links in recurring-invoice emails, and live payments require further work.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). The module was adapted from the [InvoiceShelf Hello World reference module](https://github.com/InvoiceShelf/module-helloworld) and retains its AGPL-3.0 license.
+
+## Yape notification pilot
+
+The module can receive simulated notices from an n8n workflow. The pilot stores
+notices for testing and does not record payments or update invoices.
+
+Run the module migrations and set `PGM_YAPE_PILOT_TOKEN` in the InvoiceShelf
+environment to a secret with at least 32 characters. Load the updated
+configuration if the host caches it. Store the same secret as a Bearer
+credential in n8n, dedicated to this endpoint.
+
+Send a JSON POST to `/api/v1/payment-gateway-manager/yape/test-notices`:
+
+```json
+{
+  "mode": "simulation",
+  "event_id": "8c9bebf7-1d80-49ada-9319-c6d7328d51be",
+  "occurred_at": "2026-12-02T22:00:00Z",
+  "amount_minor": 1572,
+  "currency": "PEN",
+  "payment_code": "047"
+}
+```
+
+Send the original event ID and timestamp on retries. A successful response
+contains `status: accepted` and the original `event_id`. An identical retry
+returns the same acknowledgement and a conflicting retry returns HTTP 409.
+Use synthetic notifications only. Keep the code as a string to preserve
+leading zeroes and avoid saving n8n execution payloads containing codes.
