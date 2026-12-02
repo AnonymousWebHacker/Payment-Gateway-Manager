@@ -6,7 +6,7 @@ by n8n. Requires PHP 8.4+ and InvoiceShelf 3.0.0-alpha.17 or a compatible later
 
 ## Install on an Nginx host
 
-Download the module package `PaymentGatewayManager-v1.0.1.zip` from
+Download the module package `PaymentGatewayManager-v1.0.2.zip` from
 [GitHub Releases](https://github.com/AnonymousWebHacker/Payment-Gateway-Manager/releases).
 The package contains the `PaymentGatewayManager/` directory and requires no
 frontend build or dependency installation on the server.
@@ -16,8 +16,8 @@ application runs as `www-data`:
 
 ```bash
 sudo -u www-data -- mkdir -p Modules
-sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager-v1.0.1.zip -d Modules
-sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.1
+sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager-v1.0.2.zip -d Modules
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.2
 ```
 
 To replace an earlier installation, back up the database and move the old
@@ -30,7 +30,9 @@ installation. Module registration is available under Administration → Modules.
 The module can receive simulated notices from an n8n workflow. The pilot stores
 notices for testing and does not record payments or update invoices.
 
-1. Open **Administration → Modules → Payment Gateway Manager → Configure n8n**.
+1. Open **Administration → Settings → Payment Gateway Manager**. The module
+   details also offer **Configure n8n**, which opens the same settings. On
+   older hosts without Global Settings extensions, use that module link.
 2. Generate a token, copy it into the n8n Bearer credential, then enable and
    save the receiver. The saved token is stored as a hash and cannot be read
    back. Generate and save a replacement to rotate it.

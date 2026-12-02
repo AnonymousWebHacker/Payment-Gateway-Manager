@@ -1,6 +1,6 @@
 const { h, onMounted, ref } = window.__invoiceshelf_vue
 
-window.InvoiceShelf.booting((_app, _router, extensions) => {
+window.InvoiceShelf.booting((_app, router, extensions) => {
   const endpoint = '/api/v1/super-admin/payment-gateway-manager/settings'
   const component = {
     setup() {
@@ -88,11 +88,37 @@ window.InvoiceShelf.booting((_app, _router, extensions) => {
     },
   }
 
+  const settingsId = 'payment-gateway-manager.settings'
+  const meta = { title: 'Payment Gateway Manager', isSuperAdmin: true, usesAdminBootstrap: true }
+  let modulePage = component
+
+  if (typeof extensions.registerAdminSettingsPage === 'function') {
+    extensions.addMessages({
+      en: { payment_gateway_manager: { settings_title: 'Payment Gateway Manager' } },
+      es: { payment_gateway_manager: { settings_title: 'Payment Gateway Manager' } },
+    })
+    extensions.registerAdminSettingsPage({
+      id: settingsId,
+      path: 'payment-gateway-manager',
+      title: 'payment_gateway_manager.settings_title',
+      icon: 'CreditCardIcon',
+      component,
+      meta,
+    })
+
+    modulePage = {
+      setup() {
+        onMounted(() => router.replace({ name: 'extension.admin.settings.' + settingsId }))
+        return () => null
+      },
+    }
+  }
+
   extensions.registerPage({
-    id: 'settings',
+    id: 'configure-n8n',
     module: 'payment-gateway-manager',
-    path: 'settings',
-    component,
-    meta: { title: 'Configure n8n', isSuperAdmin: true, usesAdminBootstrap: true },
+    path: 'configure-n8n',
+    component: modulePage,
+    meta,
   })
 })
