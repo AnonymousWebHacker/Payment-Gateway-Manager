@@ -56,6 +56,45 @@ window.InvoiceShelf.booting((_app, router, extensions) => {
         }
       }
 
+      async function testConnection() {
+        busy.value = true
+        error.value = ''
+        status.value = ''
+        try {
+          const url = new URL(n8nWebhookUrl.value.trim())
+          if (url.protocol !== 'https:' || url.username || url.password) {
+            throw new Error('Enter an HTTPS webhook URL without embedded credentials.')
+          }
+
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mode: 'connection_test' }),
+            credentials: 'omit',
+            redirect: 'error',
+            referrerPolicy: 'no-referrer',
+            signal: AbortSignal.timeout(8000),
+          })
+
+          if (!response.ok) {
+            throw new Error('n8n returned HTTP ' + response.status + '.')
+          }
+
+          const result = await response.json().catch(() => null)
+          if (result?.status !== 'connection_ok') {
+            throw new Error('The webhook did not return the expected test confirmation.')
+          }
+
+          status.value = 'n8n connection verified.'
+        } catch (testError) {
+          error.value = testError instanceof TypeError || testError?.name === 'TimeoutError'
+            ? 'Could not reach the webhook. Check the URL, HTTPS, and allowed origins in n8n.'
+            : testError.message
+        } finally {
+          busy.value = false
+        }
+      }
+
       onMounted(load)
 
       const buttonClass = 'rounded-md border border-line-default px-3 py-2 text-sm font-medium text-heading'
@@ -73,7 +112,7 @@ window.InvoiceShelf.booting((_app, router, extensions) => {
               placeholder: 'https://n8n.example.com/webhook/…', value: n8nWebhookUrl.value,
               disabled: busy.value, onInput: (event) => { n8nWebhookUrl.value = event.target.value },
             }),
-            h('span', { class: 'block text-sm text-muted' }, 'Saved destination for outbound requests. This pilot only receives notifications.'),
+            h('span', { class: 'block text-sm text-muted' }, 'Use a dedicated n8n webhook for connection tests.'),
           ]),
           h('label', { class: 'block space-y-1 text-sm text-heading' }, [
             h('span', 'InvoiceShelf receiver URL'),
@@ -93,8 +132,9 @@ window.InvoiceShelf.booting((_app, router, extensions) => {
           ]),
           h('p', { class: 'text-sm text-muted' }, 'Copy the new token into n8n before saving. Saved tokens are hidden.'),
           h('div', { class: 'flex flex-wrap gap-2' }, [
+            h('button', { class: buttonClass, type: 'button', disabled: busy.value || !n8nWebhookUrl.value.trim(), onClick: testConnection }, 'Test connection'),
             h('button', { class: buttonClass, type: 'button', disabled: busy.value, onClick: generateToken }, 'Generate token'),
-            h('button', { class: 'rounded-md bg-btn-primary px-3 py-2 text-sm font-semibold text-white', type: 'submit', disabled: busy.value }, busy.value ? 'Saving…' : 'Save settings'),
+            h('button', { class: 'rounded-md bg-btn-primary px-3 py-2 text-sm font-semibold text-white', type: 'submit', disabled: busy.value }, 'Save settings'),
           ]),
         ]),
       ])

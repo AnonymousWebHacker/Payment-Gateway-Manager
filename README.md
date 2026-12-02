@@ -7,7 +7,7 @@ by n8n. Requires PHP 8.4+ and InvoiceShelf 3.0.0-alpha.17 or a compatible later
 ## Install on an Nginx host
 
 Download the module package `PaymentGatewayManager-v1.0.3.zip` from
-[GitHub Releases](https://github.com/AnonymousWebHacker/Payment-Gateway-Manager/releases).
+[GitHub Releases](https://github.com/AnonymousWebHacker/module-n8n-yape/releases).
 The package contains the `PaymentGatewayManager/` directory and requires no
 frontend build or dependency installation on the server.
 
@@ -40,9 +40,14 @@ notices for testing and does not record payments or update invoices.
    HTTP Request node in n8n.
 
 The editable **n8n webhook URL** stores the HTTPS address of your n8n
-workflow. Change or clear it and save without rotating the receiver token.
-The current pilot only receives notifications. It saves the n8n URL for a
-future outbound integration.
+connection-test webhook. Change or clear it and save without rotating the
+receiver token. **Test connection** checks the URL currently in the form,
+even before saving it. Configure a dedicated POST webhook in n8n to allow
+requests from your InvoiceShelf origin (including CORS preflight) and return
+HTTP 200 with `{"status":"connection_ok"}` for `{"mode":"connection_test"}`.
+The browser sends only this test payload, without cookies or the receiver
+token. This check covers InvoiceShelf → n8n. Verify n8n → InvoiceShelf by
+posting a synthetic notice through the configured HTTP Request node.
 
 Send a JSON POST to `/api/v1/payment-gateway-manager/yape/test-notices`:
 
