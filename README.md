@@ -1,12 +1,12 @@
 # Payment Gateway Manager
 
-An InvoiceShelf 3 module for receiving simulated Yape notifications forwarded
-by n8n. Requires PHP 8.4+ and InvoiceShelf 3.0.0-alpha.17 or a compatible later
+An InvoiceShelf 3 module for testing Yape payment reconciliation using simulated
+notifications forwarded by n8n. Requires PHP 8.4+ and InvoiceShelf 3.0.0-alpha.17 or a compatible later
 3.x version with Module API 1.4+.
 
 ## Install on an Nginx host
 
-Download the module package `PaymentGatewayManager-v1.0.4.zip` from
+Download the module package `PaymentGatewayManager-v1.0.5.zip` from
 [GitHub Releases](https://github.com/AnonymousWebHacker/module-n8n-yape/releases).
 The package contains the `PaymentGatewayManager/` directory and requires no
 frontend build or dependency installation on the server.
@@ -16,19 +16,18 @@ application runs as `www-data`:
 
 ```bash
 sudo -u www-data -- mkdir -p Modules
-sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager-v1.0.4.zip -d Modules
-sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.4
+sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager-v1.0.5.zip -d Modules
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.5
 ```
 
 To replace an earlier installation, back up the database and move the old
-module directory outside `Modules/` before extracting the ZIP. This preserves
-any existing Culqi records and prevents old files from mixing with the new
-installation. Module registration is available under Administration → Modules.
+module directory outside `Modules/` before extracting the ZIP. Keep the module enabled through the upgrade to retain the receiver settings
+and saved notices. The install command applies the checkout migration. Module registration is available under Administration → Modules.
 
 ## Configure n8n
 
-The module can receive simulated notices from an n8n workflow. The pilot stores
-notices for testing and does not record payments or update invoices.
+The n8n receiver stores simulated notices. The demo checkout can reconcile
+a saved notice and record a payment against its linked test invoice.
 
 1. Open **Administration → Settings → Payment Gateway Manager**. The module
    details also offer **Configure n8n**, which opens the same settings. On
@@ -70,6 +69,12 @@ leading zeroes and avoid saving n8n execution payloads containing codes.
 
 ## Demo checkout
 
-Run `php artisan yape:demo-link <invoice-id>` from InvoiceShelf to generate a private checkout URL. Use a sent or viewed PEN invoice for a customer whose name begins with `DEMO ·` in a company with PEN as its base currency. The URL expires after 24 hours. You can paste it into the demo invoice's Payment Link field.
+Run the following from InvoiceShelf to generate a private checkout URL, replacing
+`123` with the internal ID of the demo invoice.
+
+```bash
+sudo -u www-data -- php artisan yape:demo-link 123
+```
+ Use a sent or viewed PEN invoice for a customer whose name begins with `DEMO ·` in a company with PEN as its base currency. The URL expires after 24 hours. You can paste it into the demo invoice's Payment Link field.
 
 Send an existing simulated n8n notice for the exact outstanding amount and enter the same test code on the checkout page. The page checks for a recent matching notice for up to two minutes and works if the notice arrives before or shortly after the code. Ambiguous or previously claimed notices require review. A confirmed demo payment is recorded in InvoiceShelf and consumes the notice once. The QR is illustrative. Never send real funds or use real payment codes in this pilot.
