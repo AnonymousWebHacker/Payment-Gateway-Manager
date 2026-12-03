@@ -67,3 +67,9 @@ contains `status: accepted` and the original `event_id`. An identical retry
 returns the same acknowledgement and a conflicting retry returns HTTP 409.
 Use synthetic notifications only. Keep the code as a string to preserve
 leading zeroes and avoid saving n8n execution payloads containing codes.
+
+## Demo checkout
+
+Run `php artisan yape:demo-link <invoice-id>` from InvoiceShelf to generate a private checkout URL. Use a sent or viewed PEN invoice for a customer whose name begins with `DEMO ·` in a company with PEN as its base currency. The URL expires after 24 hours. You can paste it into the demo invoice's Payment Link field.
+
+Send an existing simulated n8n notice for the exact outstanding amount and enter the same test code on the checkout page. The page checks for a recent matching notice for up to two minutes and works if the notice arrives before or shortly after the code. Ambiguous or previously claimed notices require review. A confirmed demo payment is recorded in InvoiceShelf and consumes the notice once. The QR is illustrative. Never send real funds or use real payment codes in this pilot.

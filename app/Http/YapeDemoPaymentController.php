@@ -1,0 +1,100 @@
+<?php
+
+namespace Modules\PaymentGatewayManager\Http;
+
+use App\Domains\Accounts\Models\CompanySetting;
+use App\Domains\Receivables\Application\PaymentService;
+use App\Domains\Sales\Models\Invoice;
+use App\Platform\Pdf\Rendering\QrCode;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+use Modules\PaymentGatewayManager\YapeDemoPayment;
+use Modules\PaymentGatewayManager\YapeTestNotice;
+
+final class YapeDemoPaymentController
+{
+    public function show(string $token): Response
+    {
+        $checkout = $this->checkout($token);
+        $invoice = Invoice::query()->findOrFail($checkout->invoice_id);
+
+        return response()->view('pgm::yape-demo', [
+            'checkout' => $checkout,
+            'invoiceNumber' => $invoice->invoice_number,
+            'amount' => sprintf('%d.%02d', intdiv($checkout->amount_minor, 100), $checkout->amount_minor % 100),
+            'qr' => QrCode::svgDataUri('DEMO YAPE — '.$invoice->invoice_number),
+        ])->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');
+    }
+
+    public function confirm(YapeDemoCodeRequest $request, string $token): JsonResponse
+    {
+        return DB::transaction(function () use ($request, $token): JsonResponse {
+            $checkout = $this->checkout($token, true);
+
+            if ($checkout->payment_id) {
+                return response()->json(['status' => 'confirmed']);
+            }
+
+            $code = $request->validated('code');
+            $digest = $this->digest($token, $code);
+            if ($checkout->code_digest === null) {
+                $checkout->update(['code_digest' => $digest]);
+            }
+            abort_unless(hash_equals($checkout->code_digest, $digest), 409);
+
+            $now = now();
+            $matches = YapeTestNotice::query()
+                ->where('amount_minor', $checkout->amount_minor)
+                ->whereBetween('occurred_at', [$now->copy()->subMinutes(10)->toISOString(), $now->copy()->addMinute()->toISOString()])
+                ->lockForUpdate()
+                ->get()
+                ->filter(fn (YapeTestNotice $notice): bool => hash_equals($notice->code_digest, $this->digest($notice->id, $code)));
+
+            if ($matches->count() > 1) {
+                return response()->json(['status' => 'review']);
+            }
+            $notice = $matches->first();
+            if (! $notice) {
+                return response()->json(['status' => 'pending']);
+            }
+            if (YapeDemoPayment::query()->where('notice_id', $notice->id)->exists()) {
+                return response()->json(['status' => 'review']);
+            }
+
+            $invoice = Invoice::query()->lockForUpdate()->findOrFail($checkout->invoice_id);
+            if (! YapeDemoPayment::eligible($invoice)
+                || (int) $invoice->due_amount !== $checkout->amount_minor
+                || (int) CompanySetting::getSetting('currency', $invoice->company_id) !== (int) $invoice->currency_id) {
+                return response()->json(['status' => 'review']);
+            }
+
+            $payment = app(PaymentService::class)->create([
+                'company_id' => $invoice->company_id,
+                'customer_id' => $invoice->customer_id,
+                'currency_id' => $invoice->currency_id,
+                'payment_date' => $now->toDateString(),
+                'payment_number' => 'DEMO-YAPE-'.$invoice->id,
+                'amount' => $checkout->amount_minor,
+                'notes' => 'DEMO · Simulated Yape notice. No money was transferred.',
+            ], [['invoice_id' => $invoice->id, 'amount' => $checkout->amount_minor]]);
+
+            $checkout->update(['notice_id' => $notice->id, 'payment_id' => $payment->id]);
+
+            return response()->json(['status' => 'confirmed']);
+        }, 3);
+    }
+
+    private function checkout(string $token, bool $lock = false): YapeDemoPayment
+    {
+        $checkout = YapeDemoPayment::query()->when($lock, fn ($query) => $query->lockForUpdate())->findOrFail($token);
+        abort_if($checkout->expires_at->isPast(), 410);
+
+        return $checkout;
+    }
+
+    private function digest(string $key, string $code): string
+    {
+        return hash_hmac('sha256', $key.':'.$code, (string) config('app.key'));
+    }
+}

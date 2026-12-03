@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\PaymentGatewayManager\Http\YapeDemoPaymentController;
 use Modules\PaymentGatewayManager\Http\YapePilotSettingsController;
 use Modules\PaymentGatewayManager\Http\YapeTestNoticeController;
 
@@ -14,4 +15,13 @@ Route::prefix('api/v1/super-admin/payment-gateway-manager')
     ->group(function (): void {
         Route::get('settings', 'show');
         Route::put('settings', 'update');
+    });
+
+Route::prefix('yape/demo/{token}')
+    ->where(['token' => '[A-Za-z0-9]{48}'])
+    ->middleware('web')
+    ->controller(YapeDemoPaymentController::class)
+    ->group(function (): void {
+        Route::get('/', 'show')->middleware('throttle:30,1')->name('pgm.yape.demo.show');
+        Route::post('/', 'confirm')->middleware('throttle:6,1')->name('pgm.yape.demo.confirm');
     });
