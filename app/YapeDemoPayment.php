@@ -15,18 +15,19 @@ final class YapeDemoPayment extends Model
 
     protected $keyType = 'string';
 
-    protected $fillable = ['token', 'invoice_id', 'amount_minor', 'expires_at', 'code_digest', 'notice_id', 'payment_id'];
+    protected $fillable = ['token', 'invoice_id', 'amount_minor', 'expires_at', 'code_digest', 'notice_id', 'payment_id', 'explicit_demo'];
 
     protected function casts(): array
     {
-        return ['expires_at' => 'datetime', 'amount_minor' => 'integer'];
+        return ['expires_at' => 'datetime', 'amount_minor' => 'integer', 'explicit_demo' => 'boolean'];
     }
 
-    public static function eligible(Invoice $invoice): bool
+    public static function eligible(Invoice $invoice, bool $explicitDemo = false): bool
     {
         return ! $invoice->isCreditNote()
             && in_array($invoice->status, [Invoice::STATUS_SENT, Invoice::STATUS_VIEWED], true)
-            && str_starts_with((string) $invoice->customer?->name, 'DEMO ·')
+            && $invoice->customer !== null
+            && ($explicitDemo || str_starts_with((string) $invoice->customer->name, 'DEMO ·'))
             && $invoice->currency?->code === 'PEN'
             && $invoice->due_amount > 0;
     }

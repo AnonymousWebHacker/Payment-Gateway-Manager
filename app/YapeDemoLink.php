@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 final class YapeDemoLink extends Command
 {
-    protected $signature = 'yape:demo-link {invoice : Internal DEMO invoice ID}';
+    protected $signature = 'yape:demo-link {invoice : Internal invoice ID} {--simulate : Explicitly authorize this invoice for simulated payment}';
 
     protected $description = 'Create a private checkout link for a sent PEN test invoice';
 
@@ -16,8 +16,9 @@ final class YapeDemoLink extends Command
     {
         $invoice = Invoice::query()->findOrFail($this->argument('invoice'));
         $existing = YapeDemoPayment::query()->where('invoice_id', $invoice->id)->first();
-        if ($existing?->payment_id || ! YapeDemoPayment::eligible($invoice)) {
-            $this->error('Use an unpaid, sent PEN invoice for a customer whose name starts with DEMO ·.');
+        $explicitDemo = (bool) $this->option('simulate');
+        if ($existing?->payment_id || ! YapeDemoPayment::eligible($invoice, $explicitDemo || (bool) $existing?->explicit_demo)) {
+            $this->error('Use an unpaid, sent PEN invoice. For an existing customer without the DEMO prefix, pass --simulate for a dedicated test invoice.');
 
             return self::FAILURE;
         }
@@ -31,6 +32,10 @@ final class YapeDemoLink extends Command
             $this->error('This checkout expired or its balance changed. Use a new demo invoice.');
 
             return self::FAILURE;
+        }
+
+        if ($explicitDemo && ! $checkout->explicit_demo) {
+            $checkout->update(['explicit_demo' => true]);
         }
 
         $this->line(route('pgm.yape.demo.show', ['token' => $checkout->token]));

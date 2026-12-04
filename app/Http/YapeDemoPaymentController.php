@@ -63,7 +63,7 @@ final class YapeDemoPaymentController
             }
 
             $invoice = Invoice::query()->lockForUpdate()->findOrFail($checkout->invoice_id);
-            if (! YapeDemoPayment::eligible($invoice)
+            if (! YapeDemoPayment::eligible($invoice, $checkout->explicit_demo)
                 || (int) $invoice->due_amount !== $checkout->amount_minor
                 || (int) CompanySetting::getSetting('currency', $invoice->company_id) !== (int) $invoice->currency_id) {
                 return response()->json(['status' => 'review']);

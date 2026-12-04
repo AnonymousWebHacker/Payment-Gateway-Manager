@@ -6,7 +6,7 @@ notifications forwarded by n8n. Requires PHP 8.4+ and InvoiceShelf 3.0.0-alpha.1
 
 ## Install on an Nginx host
 
-Download the module package `PaymentGatewayManager-v1.0.5.zip` from
+Download the module package `PaymentGatewayManager-v1.0.6.zip` from
 [GitHub Releases](https://github.com/AnonymousWebHacker/module-n8n-yape/releases).
 The package contains the `PaymentGatewayManager/` directory and requires no
 frontend build or dependency installation on the server.
@@ -16,13 +16,13 @@ application runs as `www-data`:
 
 ```bash
 sudo -u www-data -- mkdir -p Modules
-sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager-v1.0.5.zip -d Modules
-sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.5
+sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager-v1.0.6.zip -d Modules
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.6
 ```
 
 To replace an earlier installation, back up the database and move the old
 module directory outside `Modules/` before extracting the ZIP. Keep the module enabled through the upgrade to retain the receiver settings
-and saved notices. The install command applies the checkout migration. Module registration is available under Administration → Modules.
+and saved notices. The install command applies the pending module migrations. Module registration is available under Administration → Modules.
 
 ## Configure n8n
 
@@ -75,6 +75,17 @@ Run the following from InvoiceShelf to generate a private checkout URL, replacin
 ```bash
 sudo -u www-data -- php artisan yape:demo-link 123
 ```
- Use a sent or viewed PEN invoice for a customer whose name begins with `DEMO ·` in a company with PEN as its base currency. The URL expires after 24 hours. You can paste it into the demo invoice's Payment Link field.
+Use a dedicated unpaid, sent or viewed PEN invoice in a company with PEN as its
+base currency. The command above works for a customer whose name starts with
+`DEMO ·`. To explicitly enable the simulation for a test invoice belonging to
+an existing customer, run:
+
+```bash
+sudo -u www-data -- php artisan yape:demo-link 123 --simulate
+```
+
+This enables simulation for that invoice and can create an internal simulated
+payment record. Use a newly created test invoice and keep the private URL for
+the test operator. The link expires after 24 hours.
 
 Send an existing simulated n8n notice for the exact outstanding amount and enter the same test code on the checkout page. The page checks for a recent matching notice for up to two minutes and works if the notice arrives before or shortly after the code. Ambiguous or previously claimed notices require review. A confirmed demo payment is recorded in InvoiceShelf and consumes the notice once. The QR is illustrative. Never send real funds or use real payment codes in this pilot.
