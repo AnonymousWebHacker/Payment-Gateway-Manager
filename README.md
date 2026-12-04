@@ -6,7 +6,7 @@ notifications forwarded by n8n. Requires PHP 8.4+ and InvoiceShelf 3.0.0-alpha.1
 
 ## Install on an Nginx host
 
-Download the module package `PaymentGatewayManager-v1.0.6.zip` from
+Download the module package `PaymentGatewayManager.zip` from
 [GitHub Releases](https://github.com/AnonymousWebHacker/module-n8n-yape/releases).
 The package contains the `PaymentGatewayManager/` directory and requires no
 frontend build or dependency installation on the server.
@@ -16,13 +16,23 @@ application runs as `www-data`:
 
 ```bash
 sudo -u www-data -- mkdir -p Modules
-sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager-v1.0.6.zip -d Modules
-sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.6
+sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager.zip -d Modules
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.7
 ```
 
 To replace an earlier installation, back up the database and move the old
 module directory outside `Modules/` before extracting the ZIP. Keep the module enabled through the upgrade to retain the receiver settings
 and saved notices. The install command applies the pending module migrations. Module registration is available under Administration → Modules.
+
+## Download updates
+
+Use **Download update** in **Configure n8n**. InvoiceShelf versions that read
+the local catalog's `update_url` also show the link in the module details.
+The link downloads the ZIP to your computer. Follow the installation steps
+above to replace the server files and run pending migrations.
+
+Attach the installable ZIP as `PaymentGatewayManager.zip` to every published
+stable release. GitHub resolves the download to the release marked as latest.
 
 ## Configure n8n
 
