@@ -17,7 +17,7 @@ application runs as `www-data`:
 ```bash
 sudo -u www-data -- mkdir -p Modules
 sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager.zip -d Modules
-sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.8
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.9
 ```
 
 To replace an earlier installation, back up the database and move the old
