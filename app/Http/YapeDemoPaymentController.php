@@ -34,7 +34,12 @@ final class YapeDemoPaymentController
         $invoice = Invoice::query()->findOrFail($checkout->invoice_id);
 
         $settled = (int) $invoice->due_amount <= 0;
-        abort_if(! $checkout->payment_id && ! $settled && $checkout->expires_at->isPast(), 410);
+        abort_if(
+            ! $checkout->payment_id && ! $settled
+                && ($checkout->expires_at->isPast() || (int) $invoice->due_amount !== $checkout->amount_minor),
+            410,
+            'Usa el enlace del correo más reciente de la factura.',
+        );
 
         $companyQr = CompanySetting::getSetting('module.payment-gateway-manager.yape_qr', $invoice->company_id);
         $hasCompanyQr = is_string($companyQr)

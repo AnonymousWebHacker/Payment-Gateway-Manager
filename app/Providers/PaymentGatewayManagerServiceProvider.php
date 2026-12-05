@@ -62,7 +62,7 @@ final class PaymentGatewayManagerServiceProvider extends ModuleServiceProvider
                 return null;
             }
 
-            if ($checkout && ($checkout->payment_id || $checkout->amount_minor !== (int) $current->due_amount)) {
+            if ($checkout?->payment_id) {
                 return null;
             }
 
@@ -77,7 +77,14 @@ final class PaymentGatewayManagerServiceProvider extends ModuleServiceProvider
                 'explicit_demo' => true,
             ]);
 
-            if ($checkout->expires_at->isPast()) {
+            if ($checkout->amount_minor !== (int) $current->due_amount) {
+                $checkout->fill([
+                    'token' => Str::random(48),
+                    'amount_minor' => (int) $current->due_amount,
+                    'expires_at' => now()->addDay(),
+                    'code_digest' => null,
+                ]);
+            } elseif ($checkout->expires_at->isPast()) {
                 $checkout->fill(['expires_at' => now()->addDay(), 'code_digest' => null]);
             }
             $checkout->fill(['explicit_demo' => true])->save();
