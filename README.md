@@ -17,7 +17,7 @@ application runs as `www-data`:
 ```bash
 sudo -u www-data -- mkdir -p Modules
 sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager.zip -d Modules
-sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.1.4
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.1.5
 ```
 
 To replace an earlier installation, back up the database and move the old
@@ -131,3 +131,5 @@ payment record. Use a newly created test invoice and keep the private URL for
 the test operator. The link expires after 24 hours.
 
 Send an existing simulated n8n notice for the exact outstanding amount and enter the same test code on the checkout page. The page checks for a recent matching notice for up to two minutes and works if the notice arrives before or shortly after the code. Ambiguous or previously claimed notices require review. A confirmed demo payment is recorded in InvoiceShelf and consumes the notice once. The QR is illustrative. Never send real funds or use real payment codes in this pilot.
+
+The checkout heading changes to **Pagado con Yape** when it records a Yape payment. A previously settled invoice is labeled **Factura pagada**.

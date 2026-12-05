@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
     <meta name="color-scheme" content="light">
-    <title>Pagar con Yape · {{ $invoiceNumber }}</title>
+    @php($pageHeading = $checkout->payment_id ? 'Pagado con Yape' : ($settled ? 'Factura pagada' : 'Pagar con Yape'))
+    <title>{{ $pageHeading }} · {{ $invoiceNumber }}</title>
     <style>
         :root { color-scheme: light; --ink: #271035; --muted: #655b70; --violet: #762194; --border: #e5dced; --soft: #f6effa; }
         * { box-sizing: border-box; }
@@ -87,7 +88,7 @@
 <main>
     <div class="title">
         <img src="{{ route('pgm.yape.logo') }}" alt="">
-        <h1>Pagar con Yape</h1>
+        <h1 id="checkout-heading">{{ $pageHeading }}</h1>
     </div>
 
     @if (! $checkout->payment_id && ! $settled)
@@ -172,6 +173,8 @@
                     }
                     checking.hidden = true;
                     confirmed.hidden = false;
+                    document.querySelector('#checkout-heading').textContent = 'Pagado con Yape';
+                    document.title = 'Pagado con Yape · ' + @json($invoiceNumber);
                     return;
                 }
                 if (result.status === 'review') {
