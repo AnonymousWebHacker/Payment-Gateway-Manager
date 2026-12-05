@@ -2,6 +2,5 @@
     "title": "Payment Gateway Manager",
     "page": "configure-n8n",
     "page_label": "Configure n8n",
-    "long_description": "Configure the authenticated receiver for simulated Yape notifications sent by n8n.",
-    "update_url": "https://github.com/AnonymousWebHacker/module-n8n-yape/releases/latest/download/PaymentGatewayManager.zip"
+    "long_description": "Configure the authenticated receiver for simulated Yape notifications sent by n8n."
 }

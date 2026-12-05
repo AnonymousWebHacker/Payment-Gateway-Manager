@@ -17,22 +17,23 @@ application runs as `www-data`:
 ```bash
 sudo -u www-data -- mkdir -p Modules
 sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager.zip -d Modules
-sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.7
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.8
 ```
 
 To replace an earlier installation, back up the database and move the old
 module directory outside `Modules/` before extracting the ZIP. Keep the module enabled through the upgrade to retain the receiver settings
 and saved notices. The install command applies the pending module migrations. Module registration is available under Administration → Modules.
 
-## Download updates
+## Update from InvoiceShelf
 
-Use **Download update** in **Configure n8n**. InvoiceShelf versions that read
-the local catalog's `update_url` also show the link in the module details.
-The link downloads the ZIP to your computer. Follow the installation steps
-above to replace the server files and run pending migrations.
+Open **Administration → Modules → Payment Gateway Manager**. On hosts with
+GitHub updates enabled for this module, **Update to** appears when GitHub has a
+newer stable release. Select it to download and install the update on the
+server, including any pending migrations. Hosts without the updater can use
+the manual installation steps above.
 
-Attach the installable ZIP as `PaymentGatewayManager.zip` to every published
-stable release. GitHub resolves the download to the release marked as latest.
+Attach the installable ZIP as `PaymentGatewayManager.zip` to each stable
+GitHub release. Its version in `module.json` must match the release tag.
 
 ## Configure n8n
 

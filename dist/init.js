@@ -99,14 +99,7 @@ window.InvoiceShelf.booting((_app, router, extensions) => {
 
       const buttonClass = 'rounded-md border border-line-default px-3 py-2 text-sm font-medium text-heading'
       return () => h('section', { class: 'max-w-2xl space-y-4' }, [
-        h('div', { class: 'flex flex-wrap items-center justify-between gap-3' }, [
-          h('h1', { class: 'text-2xl font-semibold text-heading' }, 'Configure n8n'),
-          h('a', {
-            class: buttonClass,
-            href: 'https://github.com/AnonymousWebHacker/module-n8n-yape/releases/latest/download/PaymentGatewayManager.zip',
-            rel: 'noreferrer',
-          }, 'Download update'),
-        ]),
+        h('h1', { class: 'text-2xl font-semibold text-heading' }, 'Configure n8n'),
         h('p', { class: 'text-sm text-muted' }, 'Receive simulated Yape notifications.'),
         error.value && h('p', { role: 'alert', class: 'text-sm text-status-red' }, error.value),
         status.value && h('p', { role: 'status', class: 'text-sm text-body' }, status.value),
