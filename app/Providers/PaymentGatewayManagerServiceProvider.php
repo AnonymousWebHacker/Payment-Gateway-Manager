@@ -27,10 +27,11 @@ final class PaymentGatewayManagerServiceProvider extends ModuleServiceProvider
 
         $this->loadRoutesFrom(module_path($this->name, 'routes/yape.php'));
         Event::listen('invoiceshelf.invoice.preparing-payment-email', $this->preparePaymentEmail(...));
+        Event::listen('invoiceshelf.invoice.previewing-payment-email', fn (Invoice $invoice, array $envelope): ?string => $this->preparePaymentEmail($invoice, $envelope, preview: true));
         Registry::registerScript('payment-gateway-manager', module_path($this->name, 'dist/init.js'));
     }
 
-    private function preparePaymentEmail(Invoice $invoice, array $envelope): ?string
+    private function preparePaymentEmail(Invoice $invoice, array $envelope, bool $preview = false): ?string
     {
         $recipient = trim((string) $invoice->customer?->email);
         if ((int) config('invoiceshelf.yape_email_pilot.company_id') !== (int) $invoice->company_id
@@ -45,8 +46,8 @@ final class PaymentGatewayManagerServiceProvider extends ModuleServiceProvider
             return null;
         }
 
-        $paymentLink = DB::transaction(function () use ($invoice): ?string {
-            $current = Invoice::query()->lockForUpdate()->findOrFail($invoice->id);
+        $prepareCheckout = function () use ($invoice, $preview): ?string {
+            $current = $preview ? $invoice : Invoice::query()->lockForUpdate()->findOrFail($invoice->id);
             if (! in_array($current->status, [Invoice::STATUS_DRAFT, Invoice::STATUS_SENT, Invoice::STATUS_VIEWED], true)
                 || $current->isCreditNote() || $current->due_amount <= 0
                 || $current->customer_id !== $invoice->customer_id
@@ -60,15 +61,20 @@ final class PaymentGatewayManagerServiceProvider extends ModuleServiceProvider
                 return null;
             }
 
+            if ($checkout && ($checkout->payment_id || $checkout->amount_minor !== (int) $current->due_amount)) {
+                return null;
+            }
+
+            if ($preview) {
+                return '#';
+            }
+
             $checkout ??= YapeDemoPayment::query()->firstOrCreate(['invoice_id' => $current->id], [
                 'token' => Str::random(48),
                 'amount_minor' => $current->due_amount,
                 'expires_at' => now()->addDay(),
                 'explicit_demo' => true,
             ]);
-            if ($checkout->payment_id || $checkout->amount_minor !== (int) $current->due_amount) {
-                return null;
-            }
 
             if ($checkout->expires_at->isPast()) {
                 $checkout->fill(['expires_at' => now()->addDay(), 'code_digest' => null]);
@@ -79,13 +85,17 @@ final class PaymentGatewayManagerServiceProvider extends ModuleServiceProvider
             $current->forceFill(['payment_link' => $link])->save();
 
             return $link;
-        }, 3);
+        };
+
+        $paymentLink = $preview ? $prepareCheckout() : DB::transaction($prepareCheckout, 3);
 
         if ($paymentLink === null) {
             return null;
         }
 
-        $invoice->payment_link = $paymentLink;
+        if (! $preview) {
+            $invoice->payment_link = $paymentLink;
+        }
 
         return 'Pagar con Yape (prueba)';
     }
