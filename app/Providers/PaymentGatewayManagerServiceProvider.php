@@ -34,19 +34,10 @@ final class PaymentGatewayManagerServiceProvider extends ModuleServiceProvider
     private function preparePaymentEmail(Invoice $invoice, array $envelope, bool $preview = false): ?string
     {
         $recipient = trim((string) $invoice->customer?->email);
-        $testRecipient = (int) config('invoiceshelf.yape_email_pilot.test_invoice_id') === (int) $invoice->id
-            ? trim((string) config('invoiceshelf.yape_email_pilot.test_recipient'))
-            : '';
+        $testRecipient = trim((string) config('invoiceshelf.yape_email_pilot.test_recipient'));
         $destination = is_string($envelope['to'] ?? null) ? trim($envelope['to']) : '';
-        $additionalCustomers = explode(',', (string) config('invoiceshelf.yape_email_pilot.additional_customer_ids'));
-        $pilotCustomers = array_map('intval', [
-            config('invoiceshelf.yape_email_pilot.customer_id'),
-            ...$additionalCustomers,
-        ]);
 
         if ((int) config('invoiceshelf.yape_email_pilot.company_id') !== (int) $invoice->company_id
-            || ! in_array((int) $invoice->customer_id, $pilotCustomers, true)
-            || ! filter_var($recipient, FILTER_VALIDATE_EMAIL)
             || ! filter_var($destination, FILTER_VALIDATE_EMAIL)
             || (strcasecmp($recipient, $destination) !== 0 && strcasecmp($testRecipient, $destination) !== 0)
             || filled($envelope['cc'] ?? null) || filled($envelope['bcc'] ?? null)

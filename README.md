@@ -17,7 +17,7 @@ application runs as `www-data`:
 ```bash
 sudo -u www-data -- mkdir -p Modules
 sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager.zip -d Modules
-sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.1.0
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.1.1
 ```
 
 To replace an earlier installation, back up the database and move the old
@@ -81,9 +81,9 @@ leading zeroes and avoid saving n8n execution payloads containing codes.
 ## Send a test invoice by email
 
 With the host email integration installed, configure
-`YAPE_EMAIL_PILOT_COMPANY_ID` and `YAPE_EMAIL_PILOT_CUSTOMER_ID` on the host
-for one test customer whose mailbox you control. Enable the simulation receiver
-and clear the host configuration cache. Create a new PEN invoice and use
+`YAPE_EMAIL_PILOT_COMPANY_ID` on the host for the company running the pilot.
+Enable the simulation receiver and clear the host configuration cache.
+Existing and newly created customers are eligible automatically. Create a new PEN invoice and use
 **Send invoice** with the customer's saved address and no copies. The email
 includes the company branding, a Yape test payment button, a link to the web
 invoice, and the attached PDF with the checkout link. No Artisan link command
@@ -91,12 +91,11 @@ is needed. The link is private and valid for 24 hours for a pending invoice.
 With a compatible InvoiceShelf host, the send and resend preview shows this
 layout without issuing or exposing a payment link.
 
-The host can allow additional pilot customers in the same company through
-`YAPE_EMAIL_PILOT_ADDITIONAL_CUSTOMER_IDS` (comma-separated internal IDs).
-Each email normally goes to the selected customer’s saved address. To test
-with a controlled inbox, set `YAPE_EMAIL_PILOT_TEST_INVOICE_ID` and
-`YAPE_EMAIL_PILOT_TEST_RECIPIENT` in the host. Only that invoice can use the
-alternate address, and CC and BCC must still be empty.
+Each email normally goes to the selected customer’s saved address. Set
+`YAPE_EMAIL_PILOT_TEST_RECIPIENT` to allow an alternate inbox you control across
+that company. CC and BCC must be empty for the private checkout link to appear.
+Other companies, credit notes, invoices without a balance, and invoices using
+another payment link follow the regular InvoiceShelf email flow.
 
 Send a test Telegram notice for the exact unpaid balance and enter the same
 three-digit code on the responsive branded checkout page. The page shows
