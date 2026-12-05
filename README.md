@@ -17,7 +17,7 @@ application runs as `www-data`:
 ```bash
 sudo -u www-data -- mkdir -p Modules
 sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager.zip -d Modules
-sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.9
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.10
 ```
 
 To replace an earlier installation, back up the database and move the old
@@ -77,6 +77,21 @@ contains `status: accepted` and the original `event_id`. An identical retry
 returns the same acknowledgement and a conflicting retry returns HTTP 409.
 Use synthetic notifications only. Keep the code as a string to preserve
 leading zeroes and avoid saving n8n execution payloads containing codes.
+
+## Send a test invoice by email
+
+With the host email integration installed, configure
+`YAPE_EMAIL_PILOT_COMPANY_ID` and `YAPE_EMAIL_PILOT_CUSTOMER_ID` on the host
+for one test customer whose mailbox you control. Enable the simulation receiver
+and clear the host configuration cache. Create a new PEN invoice and use
+**Send invoice** with the customer's saved address and no copies. The email
+includes the company branding, a Yape test payment button, a link to the web
+invoice, and the attached PDF with the checkout link. No Artisan link command
+is needed. The link is private and valid for 24 hours for a pending invoice.
+
+Send a test Telegram notice for the exact unpaid balance and enter the same
+three-digit code on the checkout page. The QR is illustrative. InvoiceShelf
+will record a simulated payment against the selected test invoice.
 
 ## Demo checkout
 

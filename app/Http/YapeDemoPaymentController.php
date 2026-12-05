@@ -19,8 +19,12 @@ final class YapeDemoPaymentController
         $checkout = $this->checkout($token);
         $invoice = Invoice::query()->findOrFail($checkout->invoice_id);
 
+        $settled = (int) $invoice->due_amount <= 0;
+        abort_if(! $checkout->payment_id && ! $settled && $checkout->expires_at->isPast(), 410);
+
         return response()->view('pgm::yape-demo', [
             'checkout' => $checkout,
+            'settled' => $settled,
             'invoiceNumber' => $invoice->invoice_number,
             'amount' => sprintf('%d.%02d', intdiv($checkout->amount_minor, 100), $checkout->amount_minor % 100),
             'qr' => QrCode::svgDataUri('DEMO YAPE — '.$invoice->invoice_number),
@@ -35,6 +39,8 @@ final class YapeDemoPaymentController
             if ($checkout->payment_id) {
                 return response()->json(['status' => 'confirmed']);
             }
+
+            abort_if($checkout->expires_at->isPast(), 410);
 
             $code = $request->validated('code');
             $digest = $this->digest($token, $code);
@@ -87,10 +93,7 @@ final class YapeDemoPaymentController
 
     private function checkout(string $token, bool $lock = false): YapeDemoPayment
     {
-        $checkout = YapeDemoPayment::query()->when($lock, fn ($query) => $query->lockForUpdate())->findOrFail($token);
-        abort_if($checkout->expires_at->isPast(), 410);
-
-        return $checkout;
+        return YapeDemoPayment::query()->when($lock, fn ($query) => $query->lockForUpdate())->findOrFail($token);
     }
 
     private function digest(string $key, string $code): string

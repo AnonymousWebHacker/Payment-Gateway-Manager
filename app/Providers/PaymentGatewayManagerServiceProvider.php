@@ -2,9 +2,16 @@
 
 namespace Modules\PaymentGatewayManager\Providers;
 
+use App\Domains\Accounts\Models\CompanySetting;
+use App\Domains\Sales\Models\Invoice;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
 use InvoiceShelf\Modules\Registry;
 use InvoiceShelf\Modules\Support\ModuleServiceProvider;
 use Modules\PaymentGatewayManager\YapeDemoLink;
+use Modules\PaymentGatewayManager\YapeDemoPayment;
+use Modules\PaymentGatewayManager\YapePilotSettings;
 
 final class PaymentGatewayManagerServiceProvider extends ModuleServiceProvider
 {
@@ -19,6 +26,67 @@ final class PaymentGatewayManagerServiceProvider extends ModuleServiceProvider
         $this->commands([YapeDemoLink::class]);
 
         $this->loadRoutesFrom(module_path($this->name, 'routes/yape.php'));
+        Event::listen('invoiceshelf.invoice.preparing-payment-email', $this->preparePaymentEmail(...));
         Registry::registerScript('payment-gateway-manager', module_path($this->name, 'dist/init.js'));
+    }
+
+    private function preparePaymentEmail(Invoice $invoice, array $envelope): ?string
+    {
+        $recipient = trim((string) $invoice->customer?->email);
+        if ((int) config('invoiceshelf.yape_email_pilot.company_id') !== (int) $invoice->company_id
+            || (int) config('invoiceshelf.yape_email_pilot.customer_id') !== (int) $invoice->customer_id
+            || ! filter_var($recipient, FILTER_VALIDATE_EMAIL)
+            || ! is_string($envelope['to'] ?? null)
+            || strcasecmp($recipient, trim($envelope['to'])) !== 0
+            || filled($envelope['cc'] ?? null) || filled($envelope['bcc'] ?? null)
+            || ! YapePilotSettings::query()->find(YapePilotSettings::ID)?->enabled
+            || $invoice->currency?->code !== 'PEN'
+            || (int) CompanySetting::getSetting('currency', $invoice->company_id) !== (int) $invoice->currency_id) {
+            return null;
+        }
+
+        $paymentLink = DB::transaction(function () use ($invoice): ?string {
+            $current = Invoice::query()->lockForUpdate()->findOrFail($invoice->id);
+            if (! in_array($current->status, [Invoice::STATUS_DRAFT, Invoice::STATUS_SENT, Invoice::STATUS_VIEWED], true)
+                || $current->isCreditNote() || $current->due_amount <= 0
+                || $current->customer_id !== $invoice->customer_id
+                || $current->currency_id !== $invoice->currency_id) {
+                return null;
+            }
+
+            $checkout = YapeDemoPayment::query()->where('invoice_id', $current->id)->first();
+            $link = $checkout ? route('pgm.yape.demo.show', ['token' => $checkout->token]) : null;
+            if (filled($current->payment_link) && $current->payment_link !== $link) {
+                return null;
+            }
+
+            $checkout ??= YapeDemoPayment::query()->firstOrCreate(['invoice_id' => $current->id], [
+                'token' => Str::random(48),
+                'amount_minor' => $current->due_amount,
+                'expires_at' => now()->addDay(),
+                'explicit_demo' => true,
+            ]);
+            if ($checkout->payment_id || $checkout->amount_minor !== (int) $current->due_amount) {
+                return null;
+            }
+
+            if ($checkout->expires_at->isPast()) {
+                $checkout->fill(['expires_at' => now()->addDay(), 'code_digest' => null]);
+            }
+            $checkout->fill(['explicit_demo' => true])->save();
+
+            $link = route('pgm.yape.demo.show', ['token' => $checkout->token]);
+            $current->forceFill(['payment_link' => $link])->save();
+
+            return $link;
+        }, 3);
+
+        if ($paymentLink === null) {
+            return null;
+        }
+
+        $invoice->payment_link = $paymentLink;
+
+        return 'Pagar con Yape (prueba)';
     }
 }

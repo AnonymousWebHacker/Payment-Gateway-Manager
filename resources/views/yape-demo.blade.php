@@ -24,7 +24,7 @@
     <small>Simulación · {{ $invoiceNumber }}</small>
     <h1>Pago de prueba con Yape</h1>
     <div class="amount">S/ {{ $amount }}</div>
-    @if (! $checkout->payment_id)
+    @if (! $checkout->payment_id && ! $settled)
         <div class="steps">
             <section>
                 <h2>1. Enviar aviso simulado</h2>
@@ -40,7 +40,7 @@
             </form>
         </div>
     @endif
-    <p role="status">{{ $checkout->payment_id ? 'Pago simulado confirmado' : '' }}</p>
+    <p role="status">{{ $checkout->payment_id ? 'Pago simulado confirmado' : ($settled ? 'Factura pagada' : '') }}</p>
 </main>
 <script>
     const form = document.querySelector('form');
