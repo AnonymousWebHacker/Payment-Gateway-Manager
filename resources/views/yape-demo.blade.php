@@ -34,9 +34,9 @@
         figcaption, .hint { color: var(--muted); font-size: .88rem; }
         figcaption { margin-top: .45rem; font-weight: 650; }
         .hint { margin-top: .45rem; }
-        label { display: block; margin-top: 1.2rem; font-weight: 650; }
+        label { display: block; font-size: 1.25rem; font-weight: 750; letter-spacing: -.025em; }
         input, button { font: inherit; }
-        input { display: block; width: 100%; min-height: 3.55rem; border: 1px solid #9b82a8; border-radius: .8rem; margin: .4rem 0 .9rem; color: var(--ink); text-align: center; font-size: 1.55rem; font-weight: 750; letter-spacing: .45em; padding-inline-start: .45em; }
+        input { display: block; width: 100%; min-height: 3.55rem; border: 1px solid #9b82a8; border-radius: .8rem; margin: .8rem 0 .9rem; color: var(--ink); text-align: center; font-size: 1.55rem; font-weight: 750; letter-spacing: .45em; padding-inline-start: .45em; }
         button, .back { min-height: 2.8rem; border: 0; border-radius: .75rem; font-weight: 750; }
         button { width: 100%; padding: .65rem 1rem; background: var(--violet); color: white; cursor: pointer; }
         button:disabled { opacity: .65; cursor: wait; }
@@ -82,13 +82,11 @@
                     <img src="{{ $qr }}" width="172" height="172" alt="QR ilustrativo de prueba">
                     <figcaption>QR de demostración</figcaption>
                 </figure>
-                <p class="hint">Usa el aviso simulado de Telegram. El QR es ilustrativo y no recibe dinero.</p>
             </section>
             <form class="section form-panel" method="post" action="{{ route('pgm.yape.demo.confirm', ['token' => $checkout->token]) }}">
                 @csrf
-                <h2>Confirma tu pago</h2>
+                <label for="code">Confirma tu pago</label>
                 <p class="hint" id="code-hint">Ingresa el código de tres dígitos del aviso de prueba.</p>
-                <label for="code">Código de confirmación</label>
                 <input id="code" name="code" inputmode="numeric" autocomplete="off" maxlength="3" pattern="[0-9]{3}" placeholder="•••" aria-describedby="code-hint" required>
                 <button type="submit">Comprobar pago</button>
                 <p role="status" hidden></p>
@@ -96,8 +94,8 @@
         </div>
         <section class="card feedback pending" id="checking" aria-live="polite" hidden>
             <span class="status-icon" aria-hidden="true"></span>
-            <h2>Comprobando tu pago de prueba</h2>
-            <p class="hint">Espera mientras validamos el aviso.</p>
+            <h2>Comprobando tu pago</h2>
+            <p class="hint">No vuelvas a pagar.</p>
         </section>
     @endif
 
