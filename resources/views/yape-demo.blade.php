@@ -47,6 +47,23 @@
         .pending .status-icon { background: transparent; border: .3rem solid #eadcf2; border-top-color: var(--violet); animation: spin 900ms linear infinite; }
         [role=status] { margin-top: .8rem; color: #623575; font-size: .9rem; }
         .back { display: inline-flex; align-items: center; margin-top: 1.1rem; padding: .6rem 1rem; background: var(--soft); color: #652079; }
+        .celebration { position: relative; width: 5rem; margin: 0 auto .9rem; }
+        .celebration .status-icon { position: relative; width: 3.6rem; height: 3.6rem; margin: 0 auto; font-size: 1.85rem; }
+        .celebration i { position: absolute; inset: 50%; width: .45rem; height: .45rem; border-radius: .12rem; background: var(--violet); opacity: 0; }
+        .celebration i:nth-child(1) { --x: -2.8rem; --y: -1.35rem; }
+        .celebration i:nth-child(2) { --x: 2.45rem; --y: -2rem; background: #d69219; }
+        .celebration i:nth-child(3) { --x: 2.8rem; --y: .7rem; background: #1a8a59; }
+        .celebration i:nth-child(4) { --x: -2rem; --y: 1.4rem; background: #d69219; }
+        @media (prefers-reduced-motion: no-preference) {
+            #confirmed:not([hidden]) .status-icon { animation: pop .55s cubic-bezier(.2,.85,.35,1.3) both; }
+            #confirmed:not([hidden]) .celebration i { animation: confetti .8s ease-out both; }
+        }
+        @keyframes pop { from { transform: scale(.55); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes confetti {
+            20% { opacity: 1; }
+            75% { opacity: .9; }
+            to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(140deg); }
+        }
         @keyframes spin { to { transform: rotate(360deg); } }
         @media (max-width: 40rem) {
             .checkout { grid-template-columns: 1fr; }
@@ -100,11 +117,14 @@
     @endif
 
     <section class="card feedback" id="confirmed" aria-live="polite" @if (! $checkout->payment_id && ! $settled) hidden @endif>
-        <span class="status-icon" aria-hidden="true">✓</span>
+        <div class="celebration" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+            <span class="status-icon">✓</span>
+        </div>
         <h2>{{ $settled && ! $checkout->payment_id ? 'Factura pagada' : 'Pago simulado confirmado' }}</h2>
         <p class="hint">Factura {{ $invoiceNumber }}</p>
         <strong class="amount">S/ {{ $amount }}</strong>
-        <a class="back" href="{{ $invoiceUrl }}">Ver factura PDF</a>
+        <a class="back" id="receipt" @if ($receiptUrl) href="{{ $receiptUrl }}" @else hidden @endif>Ver recibo de pago (PDF)</a>
     </section>
 </main>
 <script>
@@ -113,6 +133,7 @@
     const checking = document.querySelector('#checking');
     const confirmed = document.querySelector('#confirmed');
     const status = form?.querySelector('[role=status]');
+    const receipt = document.querySelector('#receipt');
 
     function showError(message) {
         checkout.hidden = false;
@@ -138,6 +159,10 @@
                 if (!response.ok) throw new Error();
                 const result = await response.json();
                 if (result.status === 'confirmed') {
+                    if (result.receipt_url) {
+                        receipt.href = result.receipt_url;
+                        receipt.hidden = false;
+                    }
                     checking.hidden = true;
                     confirmed.hidden = false;
                     return;

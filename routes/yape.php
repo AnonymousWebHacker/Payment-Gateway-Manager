@@ -25,5 +25,6 @@ Route::prefix('yape/demo/{token}')
     ->controller(YapeDemoPaymentController::class)
     ->group(function (): void {
         Route::get('/', 'show')->middleware('throttle:30,1')->name('pgm.yape.demo.show');
+        Route::get('/recibo', 'receipt')->middleware(['signed', 'throttle:15,1'])->name('pgm.yape.receipt');
         Route::post('/', 'confirm')->middleware('throttle:6,1')->name('pgm.yape.demo.confirm');
     });

@@ -17,7 +17,7 @@ application runs as `www-data`:
 ```bash
 sudo -u www-data -- mkdir -p Modules
 sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager.zip -d Modules
-sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.1.2
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.1.3
 ```
 
 To replace an earlier installation, back up the database and move the old
@@ -98,7 +98,7 @@ another payment link follow the regular InvoiceShelf email flow.
 
 Send a test Telegram notice for the exact unpaid balance and enter the same
 three-digit code on the responsive branded checkout page. The page shows
-separate checking, review, and confirmed states. The purple QR on the checkout page is illustrative. InvoiceShelf
+separate checking, review, and confirmed states. The confirmation links to the InvoiceShelf payment receipt through a short-lived signed URL. The purple QR on the checkout page is illustrative. InvoiceShelf
 will record a simulated payment using the company's configured numbering and the Yape payment method.
 
 ## Demo checkout

@@ -13,6 +13,7 @@ use App\Platform\Pdf\Rendering\QrCode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Modules\PaymentGatewayManager\YapeDemoPayment;
 use Modules\PaymentGatewayManager\YapeTestNotice;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -42,7 +43,7 @@ final class YapeDemoPaymentController
             'checkout' => $checkout,
             'settled' => $settled,
             'invoiceNumber' => $invoice->invoice_number,
-            'invoiceUrl' => $invoice->invoice_pdf_url,
+            'receiptUrl' => $this->receiptUrl($checkout),
             'companyName' => $invoice->company->name,
             'companyLogo' => $invoice->company->logo,
             'amount' => sprintf('%d.%02d', intdiv($checkout->amount_minor, 100), $checkout->amount_minor % 100),
@@ -56,7 +57,7 @@ final class YapeDemoPaymentController
             $checkout = $this->checkout($token, true);
 
             if ($checkout->payment_id) {
-                return response()->json(['status' => 'confirmed']);
+                return response()->json(['status' => 'confirmed', 'receipt_url' => $this->receiptUrl($checkout)]);
             }
 
             abort_if($checkout->expires_at->isPast(), 410);
@@ -120,8 +121,25 @@ final class YapeDemoPaymentController
 
             $checkout->update(['notice_id' => $notice->id, 'payment_id' => $payment->id]);
 
-            return response()->json(['status' => 'confirmed']);
+            return response()->json(['status' => 'confirmed', 'receipt_url' => $this->receiptUrl($checkout)]);
         }, 3);
+    }
+
+    public function receipt(string $token): Response
+    {
+        $checkout = $this->checkout($token);
+        $payment = Payment::query()->findOrFail($checkout->payment_id);
+
+        return $payment->getGeneratedPDFOrStream('payment')
+            ->header('Cache-Control', 'private, no-store')
+            ->header('Referrer-Policy', 'no-referrer');
+    }
+
+    private function receiptUrl(YapeDemoPayment $checkout): ?string
+    {
+        return $checkout->payment_id
+            ? URL::temporarySignedRoute('pgm.yape.receipt', now()->addMinutes(15), ['token' => $checkout->token])
+            : null;
     }
 
     private function checkout(string $token, bool $lock = false): YapeDemoPayment
