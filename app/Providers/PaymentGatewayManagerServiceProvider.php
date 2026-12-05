@@ -98,6 +98,6 @@ final class PaymentGatewayManagerServiceProvider extends ModuleServiceProvider
             $invoice->payment_link = $paymentLink;
         }
 
-        return 'Pagar con Yape (prueba)';
+        return 'Pagar con Yape';
     }
 }

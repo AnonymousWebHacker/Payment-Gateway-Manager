@@ -17,7 +17,7 @@ application runs as `www-data`:
 ```bash
 sudo -u www-data -- mkdir -p Modules
 sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager.zip -d Modules
-sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.1.1
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.1.2
 ```
 
 To replace an earlier installation, back up the database and move the old
@@ -85,8 +85,7 @@ With the host email integration installed, configure
 Enable the simulation receiver and clear the host configuration cache.
 Existing and newly created customers are eligible automatically. Create a new PEN invoice and use
 **Send invoice** with the customer's saved address and no copies. The email
-includes the company branding, a Yape test payment button, a link to the web
-invoice, and the attached PDF with the checkout link. No Artisan link command
+includes the company branding, one Yape payment button and the attached PDF with the checkout link. No Artisan link command
 is needed. The link is private and valid for 24 hours for a pending invoice.
 With a compatible InvoiceShelf host, the send and resend preview shows this
 layout without issuing or exposing a payment link.
@@ -100,7 +99,7 @@ another payment link follow the regular InvoiceShelf email flow.
 Send a test Telegram notice for the exact unpaid balance and enter the same
 three-digit code on the responsive branded checkout page. The page shows
 separate checking, review, and confirmed states. The purple QR on the checkout page is illustrative. InvoiceShelf
-will record a simulated payment against the selected test invoice.
+will record a simulated payment using the company's configured numbering and the Yape payment method.
 
 ## Demo checkout
 

@@ -2,16 +2,20 @@
 
 namespace Modules\PaymentGatewayManager\Http;
 
+use App\Domains\Accounts\Models\Company;
 use App\Domains\Accounts\Models\CompanySetting;
 use App\Domains\Receivables\Application\PaymentService;
+use App\Domains\Receivables\Contracts\PaymentNumberAssigner;
+use App\Domains\Receivables\Models\Payment;
+use App\Domains\Receivables\Models\PaymentMethod;
 use App\Domains\Sales\Models\Invoice;
 use App\Platform\Pdf\Rendering\QrCode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Modules\PaymentGatewayManager\YapeDemoPayment;
 use Modules\PaymentGatewayManager\YapeTestNotice;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 final class YapeDemoPaymentController
 {
@@ -31,7 +35,7 @@ final class YapeDemoPaymentController
         $settled = (int) $invoice->due_amount <= 0;
         abort_if(! $checkout->payment_id && ! $settled && $checkout->expires_at->isPast(), 410);
 
-        $qr = QrCode::svg('DEMO YAPE — '.$invoice->invoice_number, size: 172, margin: 4);
+        $qr = QrCode::svg('YAPE SIMULATION — '.$invoice->invoice_number, size: 172, margin: 4);
         $qr = str_replace('fill="#000000"', 'fill="#820e94"', $qr);
 
         return response()->view('pgm::yape-demo', [
@@ -90,14 +94,28 @@ final class YapeDemoPaymentController
                 return response()->json(['status' => 'review']);
             }
 
+            Company::query()->lockForUpdate()->findOrFail($invoice->company_id);
+            $method = PaymentMethod::query()->firstOrCreate([
+                'company_id' => $invoice->company_id,
+                'name' => 'Yape',
+                'type' => PaymentMethod::TYPE_GENERAL,
+            ]);
+            $numbering = app(PaymentNumberAssigner::class)->next(
+                new Payment,
+                (int) $invoice->company_id,
+                (int) $invoice->customer_id,
+                generateNumber: true,
+            );
+
             $payment = app(PaymentService::class)->create([
                 'company_id' => $invoice->company_id,
                 'customer_id' => $invoice->customer_id,
                 'currency_id' => $invoice->currency_id,
                 'payment_date' => $now->toDateString(),
-                'payment_number' => 'DEMO-YAPE-'.$invoice->id,
+                'payment_number' => $numbering->number,
+                'payment_method_id' => $method->id,
                 'amount' => $checkout->amount_minor,
-                'notes' => 'DEMO · Simulated Yape notice. No money was transferred.',
+                'notes' => 'Aviso simulado de Yape. Sin transferencia de dinero.',
             ], [['invoice_id' => $invoice->id, 'amount' => $checkout->amount_minor]]);
 
             $checkout->update(['notice_id' => $notice->id, 'payment_id' => $payment->id]);

@@ -64,7 +64,7 @@
             @endif
             <span>{{ $companyName }}</span>
         </div>
-        <span class="badge">Modo de prueba</span>
+        <span class="badge">Simulación</span>
     </div>
 </header>
 <main>
@@ -79,14 +79,14 @@
                 <h2>Factura {{ $invoiceNumber }}</h2>
                 <strong class="amount">S/ {{ $amount }}</strong>
                 <figure>
-                    <img src="{{ $qr }}" width="172" height="172" alt="QR ilustrativo de prueba">
-                    <figcaption>QR de demostración</figcaption>
+                    <img src="{{ $qr }}" width="172" height="172" alt="QR ilustrativo">
+                    <figcaption>QR ilustrativo</figcaption>
                 </figure>
             </section>
             <form class="section form-panel" method="post" action="{{ route('pgm.yape.demo.confirm', ['token' => $checkout->token]) }}">
                 @csrf
                 <label for="code">Confirma tu pago</label>
-                <p class="hint" id="code-hint">Ingresa el código de tres dígitos del aviso de prueba.</p>
+                <p class="hint" id="code-hint">Ingresa el código de tres dígitos del aviso simulado.</p>
                 <input id="code" name="code" inputmode="numeric" autocomplete="off" maxlength="3" pattern="[0-9]{3}" placeholder="•••" aria-describedby="code-hint" required>
                 <button type="submit">Comprobar pago</button>
                 <p role="status" hidden></p>
