@@ -9,11 +9,20 @@ use App\Platform\Pdf\Rendering\QrCode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Modules\PaymentGatewayManager\YapeDemoPayment;
 use Modules\PaymentGatewayManager\YapeTestNotice;
 
 final class YapeDemoPaymentController
 {
+    public function logo(): BinaryFileResponse
+    {
+        return response()->file(module_path('PaymentGatewayManager', 'resources/images/yape-logo.png'), [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
+    }
+
     public function show(string $token): Response
     {
         $checkout = $this->checkout($token);
@@ -26,6 +35,9 @@ final class YapeDemoPaymentController
             'checkout' => $checkout,
             'settled' => $settled,
             'invoiceNumber' => $invoice->invoice_number,
+            'invoiceUrl' => $invoice->invoice_pdf_url,
+            'companyName' => $invoice->company->name,
+            'companyLogo' => $invoice->company->logo,
             'amount' => sprintf('%d.%02d', intdiv($checkout->amount_minor, 100), $checkout->amount_minor % 100),
             'qr' => QrCode::svgDataUri('DEMO YAPE — '.$invoice->invoice_number),
         ])->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');

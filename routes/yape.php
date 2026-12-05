@@ -17,6 +17,8 @@ Route::prefix('api/v1/super-admin/payment-gateway-manager')
         Route::put('settings', 'update');
     });
 
+Route::get('yape/assets/logo-v1.png', [YapeDemoPaymentController::class, 'logo'])->name('pgm.yape.logo');
+
 Route::prefix('yape/demo/{token}')
     ->where(['token' => '[A-Za-z0-9]{48}'])
     ->middleware('web')

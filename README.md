@@ -17,7 +17,7 @@ application runs as `www-data`:
 ```bash
 sudo -u www-data -- mkdir -p Modules
 sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager.zip -d Modules
-sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.13
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.14
 ```
 
 To replace an earlier installation, back up the database and move the old
@@ -99,7 +99,8 @@ with a controlled inbox, set `YAPE_EMAIL_PILOT_TEST_INVOICE_ID` and
 alternate address, and CC and BCC must still be empty.
 
 Send a test Telegram notice for the exact unpaid balance and enter the same
-three-digit code on the checkout page. The QR is illustrative. InvoiceShelf
+three-digit code on the responsive branded checkout page. The page shows
+separate checking, review, and confirmed states. The QR is illustrative. InvoiceShelf
 will record a simulated payment against the selected test invoice.
 
 ## Demo checkout
