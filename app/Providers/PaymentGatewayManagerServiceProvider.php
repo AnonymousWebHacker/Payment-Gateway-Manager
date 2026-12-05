@@ -34,8 +34,14 @@ final class PaymentGatewayManagerServiceProvider extends ModuleServiceProvider
     private function preparePaymentEmail(Invoice $invoice, array $envelope, bool $preview = false): ?string
     {
         $recipient = trim((string) $invoice->customer?->email);
+        $additionalCustomers = explode(',', (string) config('invoiceshelf.yape_email_pilot.additional_customer_ids'));
+        $pilotCustomers = array_map('intval', [
+            config('invoiceshelf.yape_email_pilot.customer_id'),
+            ...$additionalCustomers,
+        ]);
+
         if ((int) config('invoiceshelf.yape_email_pilot.company_id') !== (int) $invoice->company_id
-            || (int) config('invoiceshelf.yape_email_pilot.customer_id') !== (int) $invoice->customer_id
+            || ! in_array((int) $invoice->customer_id, $pilotCustomers, true)
             || ! filter_var($recipient, FILTER_VALIDATE_EMAIL)
             || ! is_string($envelope['to'] ?? null)
             || strcasecmp($recipient, trim($envelope['to'])) !== 0

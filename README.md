@@ -17,7 +17,7 @@ application runs as `www-data`:
 ```bash
 sudo -u www-data -- mkdir -p Modules
 sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager.zip -d Modules
-sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.11
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.0.12
 ```
 
 To replace an earlier installation, back up the database and move the old
@@ -90,6 +90,10 @@ invoice, and the attached PDF with the checkout link. No Artisan link command
 is needed. The link is private and valid for 24 hours for a pending invoice.
 With a compatible InvoiceShelf host, the send and resend preview shows this
 layout without issuing or exposing a payment link.
+
+The host can allow additional pilot customers in the same company through
+`YAPE_EMAIL_PILOT_ADDITIONAL_CUSTOMER_IDS` (comma-separated internal IDs).
+Each email must still go to the selected customer’s saved address.
 
 Send a test Telegram notice for the exact unpaid balance and enter the same
 three-digit code on the checkout page. The QR is illustrative. InvoiceShelf
