@@ -96,8 +96,11 @@
                 <h2>Factura {{ $invoiceNumber }}</h2>
                 <strong class="amount">S/ {{ $amount }}</strong>
                 <figure>
-                    <img src="{{ $qr }}" width="172" height="172" alt="QR ilustrativo">
-                    <figcaption>QR ilustrativo</figcaption>
+                    <img src="{{ $qr }}" width="172" height="172" alt="{{ $hasCompanyQr ? 'QR de Yape de la empresa' : 'QR ilustrativo' }}">
+                    <figcaption>{{ $hasCompanyQr ? 'QR de Yape de la empresa' : 'QR ilustrativo' }}</figcaption>
+                    @if ($hasCompanyQr)
+                        <p class="hint">Modo de simulación. No hagas una transferencia real durante la prueba.</p>
+                    @endif
                 </figure>
             </section>
             <form class="section form-panel" method="post" action="{{ route('pgm.yape.demo.confirm', ['token' => $checkout->token]) }}">
@@ -124,7 +127,10 @@
         <h2>{{ $settled && ! $checkout->payment_id ? 'Factura pagada' : 'Pago simulado confirmado' }}</h2>
         <p class="hint">Factura {{ $invoiceNumber }}</p>
         <strong class="amount">S/ {{ $amount }}</strong>
-        <a class="back" id="receipt" @if ($receiptUrl) href="{{ $receiptUrl }}" @else hidden @endif>Ver recibo de pago (PDF)</a>
+        <div id="receipt-options" @unless ($receiptUrl) hidden @endunless>
+            <p class="hint">Puedes descargar tu recibo de pago o cerrar esta ventana.</p>
+            <a class="back" id="receipt" @if ($receiptUrl) href="{{ $receiptUrl }}" @endif download>Descargar recibo de pago (PDF)</a>
+        </div>
     </section>
 </main>
 <script>
@@ -134,6 +140,7 @@
     const confirmed = document.querySelector('#confirmed');
     const status = form?.querySelector('[role=status]');
     const receipt = document.querySelector('#receipt');
+    const receiptOptions = document.querySelector('#receipt-options');
 
     function showError(message) {
         checkout.hidden = false;
@@ -161,7 +168,7 @@
                 if (result.status === 'confirmed') {
                     if (result.receipt_url) {
                         receipt.href = result.receipt_url;
-                        receipt.hidden = false;
+                        receiptOptions.hidden = false;
                     }
                     checking.hidden = true;
                     confirmed.hidden = false;

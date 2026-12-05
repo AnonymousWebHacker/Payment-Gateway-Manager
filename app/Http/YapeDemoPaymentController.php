@@ -36,6 +36,10 @@ final class YapeDemoPaymentController
         $settled = (int) $invoice->due_amount <= 0;
         abort_if(! $checkout->payment_id && ! $settled && $checkout->expires_at->isPast(), 410);
 
+        $companyQr = CompanySetting::getSetting('module.payment-gateway-manager.yape_qr', $invoice->company_id);
+        $hasCompanyQr = is_string($companyQr)
+            && preg_match('~\Adata:image/(?:png|jpeg);base64,[A-Za-z0-9+/]+={0,2}\z~', $companyQr) === 1;
+
         $qr = QrCode::svg('YAPE SIMULATION — '.$invoice->invoice_number, size: 172, margin: 4);
         $qr = str_replace('fill="#000000"', 'fill="#820e94"', $qr);
 
@@ -47,7 +51,8 @@ final class YapeDemoPaymentController
             'companyName' => $invoice->company->name,
             'companyLogo' => $invoice->company->logo,
             'amount' => sprintf('%d.%02d', intdiv($checkout->amount_minor, 100), $checkout->amount_minor % 100),
-            'qr' => 'data:image/svg+xml;base64,'.base64_encode($qr),
+            'qr' => $hasCompanyQr ? $companyQr : 'data:image/svg+xml;base64,'.base64_encode($qr),
+            'hasCompanyQr' => $hasCompanyQr,
         ])->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');
     }
 
@@ -131,6 +136,7 @@ final class YapeDemoPaymentController
         $payment = Payment::query()->findOrFail($checkout->payment_id);
 
         return $payment->getGeneratedPDFOrStream('payment')
+            ->header('Content-Disposition', 'attachment; filename="recibo-de-pago.pdf"')
             ->header('Cache-Control', 'private, no-store')
             ->header('Referrer-Policy', 'no-referrer');
     }

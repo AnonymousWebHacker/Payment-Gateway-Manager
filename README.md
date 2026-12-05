@@ -17,7 +17,7 @@ application runs as `www-data`:
 ```bash
 sudo -u www-data -- mkdir -p Modules
 sudo -u www-data -- unzip -n /tmp/PaymentGatewayManager.zip -d Modules
-sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.1.3
+sudo -u www-data -- php artisan install:module PaymentGatewayManager 1.1.4
 ```
 
 To replace an earlier installation, back up the database and move the old
@@ -34,6 +34,14 @@ the manual installation steps above.
 
 Attach the installable ZIP as `PaymentGatewayManager.zip` to each stable
 GitHub release. Its version in `module.json` must match the release tag.
+
+## Company payment QR
+
+With the matching InvoiceShelf host update, company owners can upload or remove
+their own Yape QR under **Settings → Company Info**. The linked invoice's company
+determines the displayed image. An unconfigured company uses the illustrative
+QR. The reconciliation flow still accepts synthetic notifications only. After
+confirmation the receipt is available as an optional PDF download.
 
 ## Configure n8n
 
