@@ -31,6 +31,9 @@ final class YapeDemoPaymentController
         $settled = (int) $invoice->due_amount <= 0;
         abort_if(! $checkout->payment_id && ! $settled && $checkout->expires_at->isPast(), 410);
 
+        $qr = QrCode::svg('DEMO YAPE — '.$invoice->invoice_number, size: 172, margin: 4);
+        $qr = str_replace('fill="#000000"', 'fill="#820e94"', $qr);
+
         return response()->view('pgm::yape-demo', [
             'checkout' => $checkout,
             'settled' => $settled,
@@ -39,7 +42,7 @@ final class YapeDemoPaymentController
             'companyName' => $invoice->company->name,
             'companyLogo' => $invoice->company->logo,
             'amount' => sprintf('%d.%02d', intdiv($checkout->amount_minor, 100), $checkout->amount_minor % 100),
-            'qr' => QrCode::svgDataUri('DEMO YAPE — '.$invoice->invoice_number),
+            'qr' => 'data:image/svg+xml;base64,'.base64_encode($qr),
         ])->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');
     }
 
